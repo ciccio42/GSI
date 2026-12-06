@@ -6,3 +6,6 @@
 *.fatbin
 ans.txt
 *.exe
+*.so
+__pycache__/
+*.o

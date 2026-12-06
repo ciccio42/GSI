@@ -41,7 +41,9 @@ def findIsomorphism(query, data):
     Returns:
         tuple: A tuple containing a boolean indicating if isomorphisms were found and the list of mappings.
     """
+    # print("Finding isomorphisms between the provided graphs...")
     mappings = find_isomorphisms(query, data)
+    # print(f"Number of isomorphisms found: {len(mappings)}")
 
     if len(mappings) == 0:
         return False, mappings

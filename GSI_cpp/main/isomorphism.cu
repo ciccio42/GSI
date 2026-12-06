@@ -5,12 +5,11 @@
 #include <vector>
 #include <utility>
 
-
 using namespace std;
 
 /**
  * @brief Creates a graph using given node IDs, node labels, edge IDs, and edge labels.
- * 
+ *
  * @param nodeIDs Vector of node IDs.
  * @param nodeLabels Vector of node labels corresponding to node IDs.
  * @param edgeIDs Vector of pairs representing edge connections (from, to).
@@ -18,19 +17,24 @@ using namespace std;
  * @param column_oriented Boolean flag indicating whether the graph should be column-oriented.
  * @return Pointer to the created Graph object.
  */
-Graph* createGraph(const std::vector<int>& nodeIDs, const std::vector<int>& nodeLabels, 
-                   const std::vector<std::pair<int, int>>& edgeIDs, const std::vector<int>& edgeLabels, 
-                   bool column_oriented) {
-
-    Graph* g = new Graph();
+Graph *createGraph(const std::vector<int> &nodeIDs, const std::vector<int> &nodeLabels,
+                   const std::vector<std::pair<int, int>> &edgeIDs, const std::vector<int> &edgeLabels,
+                   bool column_oriented)
+{
+    // std::cout << "Creating graph..." << std::endl;
+    Graph *g = new Graph();
 
     // Add vertices in order of node label's from least to greatest
-    for (size_t i = 0; i < nodeIDs.size(); ++i) {
+    // std::cout << "Adding vertices..." << std::endl;
+    for (size_t i = 0; i < nodeIDs.size(); ++i)
+    {
         g->addVertex(nodeLabels[i]); // Add vertex with corresponding label
     }
 
     // Add edges
-    for (size_t i = 0; i < edgeIDs.size(); ++i) {
+    // std::cout << "Adding edges..." << std::endl;
+    for (size_t i = 0; i < edgeIDs.size(); ++i)
+    {
         int from = edgeIDs[i].first;
         int to = edgeIDs[i].second;
         int label = edgeLabels[i];
@@ -43,27 +47,32 @@ Graph* createGraph(const std::vector<int>& nodeIDs, const std::vector<int>& node
     g->setVertexLabelNum(uniqueVertexCount.size());
     g->setEdgeLabelNum(uniqueEdgeCount.size());
 
+    // std::cout << "Preprocessing graph..." << std::endl;
     g->preprocessing(column_oriented); // Preprocess the graph with the given column_oriented boolean flag
-    //g->printGraph(); // Uncomment to print the graph for debugging purposes
+    // g->printGraph(); // Uncomment to print the graph for debugging purposes
+    // std::cout << "Graph creation completed." << std::endl;
     return g;
 }
 
 /**
  * @brief Finds all isomorphisms between the query graph and the data graph.
- * 
+ *
  * @param query Pointer to the query Graph object.
  * @param data Pointer to the data Graph object.
  * @return Vector of unordered maps, where each map represents a vertex mapping for one isomorphism.
  */
-std::vector<std::unordered_map<int, int>> findIsomorphisms(Graph* query, Graph* data) {
-    unsigned* final_result = nullptr;
-    int* id_map = nullptr;
+std::vector<std::unordered_map<int, int>> findIsomorphisms(Graph *query, Graph *data)
+{
+    unsigned *final_result = nullptr;
+    int *id_map = nullptr;
     unsigned result_row_num = 0, result_col_num = 0;
 
     Match m(query, data);
 
     // Perform the matching
+    // std::cout << "Starting isomorphism matching..." << std::endl;
     m.match(final_result, result_row_num, result_col_num, id_map);
+    // std::cout << "Isomorphism matching completed." << std::endl;
 
     /*
     // Print final_result, result_row_num, result_col_num, and id_map
@@ -89,17 +98,20 @@ std::vector<std::unordered_map<int, int>> findIsomorphisms(Graph* query, Graph* 
     }
     */
     std::vector<std::unordered_map<int, int>> mappings;
-    if (final_result) {
+    if (final_result)
+    {
         int i, j, k;
-        for (i = 0; i < result_row_num; ++i) {
+        for (i = 0; i < result_row_num; ++i)
+        {
             // Calculate the pointer to the start of the i-th row in the 1D array
-            unsigned* ans = final_result + i * result_col_num;
+            unsigned *ans = final_result + i * result_col_num;
 
             // Store a mapping as a hashmap
             std::unordered_map<int, int> mapping;
 
             // Iterate over each column in the current row
-            for (j = 0; j < result_col_num; ++j) {
+            for (j = 0; j < result_col_num; ++j)
+            {
                 // Access the element in the j-th column of the current row using the id_map for column index
                 k = ans[id_map[j]];
                 // Print the column index and the value to the file
@@ -116,15 +128,20 @@ std::vector<std::unordered_map<int, int>> findIsomorphisms(Graph* query, Graph* 
 
 /**
  * @brief Prints the vertex mappings from the query graph to the data graph.
- * 
+ *
  * @param mapping Unordered map where keys are query graph vertex IDs and values are data graph vertex IDs.
  */
-void printMapping(const unordered_map<int, int>& mapping) {
-    if (mapping.empty()) {
+void printMapping(const unordered_map<int, int> &mapping)
+{
+    if (mapping.empty())
+    {
         cout << "No isomorphism found." << endl;
-    } else {
-        //cout << "Mappings found:" << endl;
-        for (const auto& pair : mapping) {
+    }
+    else
+    {
+        // cout << "Mappings found:" << endl;
+        for (const auto &pair : mapping)
+        {
             cout << "Query vertex " << pair.first << " -> Data vertex " << pair.second << endl;
         }
         cout << endl;
@@ -133,10 +150,11 @@ void printMapping(const unordered_map<int, int>& mapping) {
 
 /**
  * @brief Initializes the GPU for processing.
- * 
+ *
  * @param dev The GPU device ID to initialize.
  * @param verbose If GPU initialization status should be printed to the console.
  */
-void initializeGPU(int dev, bool verbose){
-    Match::initGPU(dev,verbose);
+void initializeGPU(int dev, bool verbose)
+{
+    Match::initGPU(dev, verbose);
 }

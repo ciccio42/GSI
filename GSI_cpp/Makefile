@@ -6,7 +6,7 @@ CUDA_PATH = /usr/local/cuda-12.5
 
 # Path to gcc-11
 # If GCC_11_PATH is not already defined, use the default path installed by Linuxbrew
-GCC_11_PATH = /home/linuxbrew/.linuxbrew/Cellar/gcc@11/11.4.0
+GCC_11_PATH = /usr/
 
 # Define the compilers explicitly
 CC = $(GCC_11_PATH)/bin/gcc-11
@@ -18,7 +18,7 @@ CFLAGS = -std=c++14 -c -O2 -I$(CUDA_PATH)/include
 EXEFLAG = -O2 -shared
 LDFLAGS = -L$(CUDA_PATH)/lib64 -lcudart -lcudadevrt #-ldl -lm
 INCLUDES = -I$(CUDA_PATH)/include
-GPU_ARCHITECTURE = sm_86
+GPU_ARCHITECTURE = sm_61
 
 # Pybind11 and Python includes
 PYBIND11_INCLUDES = $(shell python3 -m pybind11 --includes)
@@ -29,10 +29,21 @@ NVCCFLAGS = -arch=$(GPU_ARCHITECTURE) -rdc=true --ptxas-options=-v -Xcompiler -f
 
 # Object directory and files
 objdir = ./objs/
+run_obj = $(objdir)run.o
+common_objs = $(objdir)Util.o $(objdir)IO.o $(objdir)Match.o $(objdir)Graph.o
 objfile = $(objdir)Util.o $(objdir)IO.o $(objdir)Match.o $(objdir)Graph.o $(objdir)isomorphism.o $(objdir)pybind_wrapper.o
 
 # Default target
 all: libisomorphism.so isomorphism$(shell python3-config --extension-suffix)
+
+
+GSI.exe: $(run_obj) $(common_objs)
+	$(NVCC) -arch=$(GPU_ARCHITECTURE) -rdc=true --compiler-bindir $(GCC_11_PATH)/bin \
+	-O2 -o GSI.exe $(run_obj) $(common_objs) $(LDFLAGS)
+
+
+$(objdir)run.o: main/run.cu | $(objdir)
+	$(NVCC) $(NVCCFLAGS) main/run.cu -o $(objdir)run.o
 
 # Link all object files to create the shared object file
 libisomorphism.so: $(objfile)
